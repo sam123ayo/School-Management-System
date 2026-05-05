@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - School Management System</title>
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+    <div class="dashboard-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h2>🎓 SMS</h2>
+                <p>School Management</p>
+            </div>
+            
+            <nav class="sidebar-nav">
+                <a href="dashboard.html" class="nav-link active">
+                    <span class="nav-icon">📊</span> Dashboard
+                </a>
+                <a href="students.html" class="nav-link">
+                    <span class="nav-icon">👨‍🎓</span> Students
+                </a>
+                <a href="teachers.html" class="nav-link">
+                    <span class="nav-icon">👨‍🏫</span> Teachers
+                </a>
+                <a href="courses.html" class="nav-link">
+                    <span class="nav-icon">📚</span> Courses
+                </a>
+            </nav>
+            
+            <div class="sidebar-footer">
+                <span id="currentUser">Welcome, Admin</span>
+                <button onclick="logout()" class="btn btn-small">Logout</button>
+            </div>
+        </aside>
+        
+        <!-- Main Content -->
+        <main class="main-content">
+            <header class="content-header">
+                <h1>Dashboard</h1>
+                <p>Overview of your school management system</p>
+            </header>
+            
+            <!-- Stats Cards -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon">👨‍🎓</div>
+                    <div class="stat-info">
+                        <h3>Total Students</h3>
+                        <p class="stat-number" id="studentCount">0</p>
+                    </div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-icon">👨‍🏫</div>
+                    <div class="stat-info">
+                        <h3>Total Teachers</h3>
+                        <p class="stat-number" id="teacherCount">0</p>
+                    </div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-icon">📚</div>
+                    <div class="stat-info">
+                        <h3>Total Courses</h3>
+                        <p class="stat-number" id="courseCount">0</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Quick Actions -->
+            <section class="quick-actions">
+                <h2>Quick Actions</h2>
+                <div class="action-buttons">
+                    <a href="students.html" class="btn btn-primary">
+                        <span>➕</span> Add Student
+                    </a>
+                    <a href="teachers.html" class="btn btn-secondary">
+                        <span>➕</span> Add Teacher
+                    </a>
+                    <a href="courses.html" class="btn btn-primary">
+                        <span>➕</span> Add Course
+                    </a>
+                </div>
+            </section>
+        </main>
+    </div>
+    
+    <script src="js/api.js"></script>
+    <script src="js/app.js"></script>
+    <script>
+        // Check authentication
+        requireAuth();
+        
+        // Load dashboard data
+        async function loadDashboard() {
+            try {
+                const stats = await getDashboardStats();
+                document.getElementById('studentCount').textContent = stats.total_students;
+                document.getElementById('teacherCount').textContent = stats.total_teachers;
+                document.getElementById('courseCount').textContent = stats.total_courses;
+            } catch (error) {
+                console.error('Failed to load dashboard:', error);
+            }
+        }
+        
+        // Set username
+        const username = localStorage.getItem('username');
+        if (username) {
+            document.getElementById('currentUser').textContent = `Welcome, ${username}`;
+        }
+        
+        // Load data on page load
+        loadDashboard();
+    </script>
+</body>
+</html>

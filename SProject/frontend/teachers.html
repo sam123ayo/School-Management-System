@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Teachers - School Management System</title>
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+    <div class="dashboard-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h2>🎓 SMS</h2>
+                <p>School Management</p>
+            </div>
+            
+            <nav class="sidebar-nav">
+                <a href="dashboard.html" class="nav-link">
+                    <span class="nav-icon">📊</span> Dashboard
+                </a>
+                <a href="students.html" class="nav-link">
+                    <span class="nav-icon">👨‍🎓</span> Students
+                </a>
+                <a href="teachers.html" class="nav-link active">
+                    <span class="nav-icon">👨‍🏫</span> Teachers
+                </a>
+                <a href="courses.html" class="nav-link">
+                    <span class="nav-icon">📚</span> Courses
+                </a>
+            </nav>
+            
+            <div class="sidebar-footer">
+                <span id="currentUser">Welcome, Admin</span>
+                <button onclick="logout()" class="btn btn-small">Logout</button>
+            </div>
+        </aside>
+        
+        <!-- Main Content -->
+        <main class="main-content">
+            <header class="content-header">
+                <h1>Teacher Management</h1>
+                <p>Manage teacher records</p>
+            </header>
+            
+            <!-- Add Teacher Button -->
+            <div class="page-actions">
+                <button onclick="showTeacherModal()" class="btn btn-primary">
+                    ➕ Add Teacher
+                </button>
+            </div>
+            
+            <!-- Teacher Table -->
+            <div class="table-container">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Name</th>
+                            <th>Subject</th>
+                            <th>Email</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="teacherTableBody">
+                        <tr>
+                            <td colspan="5" class="loading">Loading teachers...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </main>
+    </div>
+    
+    <!-- Teacher Modal -->
+    <div id="teacherModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modalTitle">Add Teacher</h2>
+                <span class="close" onclick="closeModal('teacherModal')">&times;</span>
+            </div>
+            
+            <form id="teacherForm" class="modal-form">
+                <input type="hidden" id="teacherId">
+                
+                <div class="form-group">
+                    <label for="teacherName">Name</label>
+                    <input type="text" id="teacherName" required 
+                           placeholder="Enter teacher name">
+                </div>
+                
+                <div class="form-group">
+                    <label for="teacherSubject">Subject</label>
+                    <input type="text" id="teacherSubject" required 
+                           placeholder="e.g., Mathematics">
+                </div>
+                
+                <div class="form-group">
+                    <label for="teacherEmail">Email</label>
+                    <input type="email" id="teacherEmail" required 
+                           placeholder="teacher@example.com">
+                </div>
+                
+                <div class="form-actions">
+                    <button type="button" class="btn btn-secondary" 
+                            onclick="closeModal('teacherModal')">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <script src="js/api.js"></script>
+    <script src="js/app.js"></script>
+    <script>
+        // Check authentication
+        requireAuth();
+        
+        // Set username
+        const username = localStorage.getItem('username');
+        if (username) {
+            document.getElementById('currentUser').textContent = `Welcome, ${username}`;
+        }
+        
+        // Load teachers on page load
+        loadTeachers();
+        
+        // Handle form submission
+        document.getElementById('teacherForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const teacherId = document.getElementById('teacherId').value;
+            const data = {
+                name: document.getElementById('teacherName').value,
+                subject: document.getElementById('teacherSubject').value,
+                email: document.getElementById('teacherEmail').value
+            };
+            
+            try {
+                if (teacherId) {
+                    await updateTeacher(teacherId, data);
+                } else {
+                    await createTeacher(data);
+                }
+                
+                closeModal('teacherModal');
+                loadTeachers();
+            } catch (error) {
+                alert(error.message || 'Failed to save teacher');
+            }
+        });
+    </script>
+</body>
+</html>
